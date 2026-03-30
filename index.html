@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九型人格分层评测 | Editorial Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e9e4d8;
+      --ink: #171a1d;
+      --muted: #5f6971;
+      --line: #cfc5b6;
+      --paper: #f7f2e8;
+      --paper-strong: #fbf8f1;
+      --dark: #151a1f;
+      --dark-soft: #1b2229;
+      --dark-line: #2d3740;
+      --accent: #c64a2f;
+      --accent-soft: #f4d8ce;
+      --blue-accent: #264a62;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --space-1: clamp(10px, 1.3vw, 14px);
+      --space-2: clamp(14px, 1.8vw, 18px);
+      --space-3: clamp(18px, 2.4vw, 24px);
+      --space-4: clamp(24px, 3vw, 34px);
+      --space-5: clamp(32px, 4.2vw, 50px);
+      --shadow-soft: 0 14px 34px rgba(20, 24, 28, 0.09);
+      --shadow-deep: 0 20px 48px rgba(12, 16, 20, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      line-height: 1.58;
+      background:
+        linear-gradient(90deg, rgba(23, 26, 29, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(23, 26, 29, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 8% 12%, rgba(198, 74, 47, 0.16), transparent 32%),
+        radial-gradient(circle at 91% 88%, rgba(38, 74, 98, 0.14), transparent 36%),
+        linear-gradient(145deg, #f1ecdf, #e6dece);
+      background-size: 28px 28px, 28px 28px, auto, auto, auto;
+      padding: var(--space-5) var(--space-3);
+    }
+
+    .frame {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-3);
+      position: relative;
+    }
+
+    .topbar {
+      border: 1px solid rgba(23, 26, 29, 0.2);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(251, 248, 241, 0.96), rgba(246, 239, 226, 0.96));
+      box-shadow: var(--shadow-soft);
+      padding: var(--space-5);
+      display: grid;
+      gap: var(--space-4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 7px;
+      background: linear-gradient(90deg, var(--accent), #e59a79 34%, var(--blue-accent) 72%, #15212b);
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      width: min(30vw, 320px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      right: -110px;
+      top: -92px;
+      border: 1px dashed rgba(23, 26, 29, 0.18);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      border: 1px solid rgba(23, 26, 29, 0.25);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #2d3540;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(198, 74, 47, 0.15);
+    }
+
+    h1 {
+      margin-top: var(--space-2);
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: clamp(32px, 4.3vw, 58px);
+      line-height: 1.18;
+      letter-spacing: 0.018em;
+      font-weight: 600;
+      max-width: 18ch;
+    }
+
+    .lead {
+      margin-top: var(--space-2);
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 19px);
+      text-wrap: pretty;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .kpi-card {
+      border: 1px solid rgba(23, 26, 29, 0.14);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.75), rgba(246, 236, 221, 0.9));
+      display: grid;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), rgba(198, 74, 47, 0.2));
+    }
+
+    .kpi-card strong {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.03em;
+      font-size: clamp(22px, 2.6vw, 30px);
+      color: #1f2429;
+      font-weight: 600;
+    }
+
+    .kpi-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(270px, 320px) minmax(0, 1fr) minmax(230px, 280px);
+      gap: var(--space-3);
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, rgba(249, 243, 233, 0.95), rgba(246, 239, 228, 0.95));
+      box-shadow: var(--shadow-soft);
+      padding: var(--space-3);
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.52);
+      pointer-events: none;
+    }
+
+    .left-rail,
+    .right-rail {
+      display: grid;
+      gap: var(--space-2);
+      position: sticky;
+      top: 18px;
+    }
+
+    .stack-block {
+      border: 1px solid rgba(23, 26, 29, 0.12);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.66);
+      padding: var(--space-2);
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .stack-title {
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: clamp(22px, 2vw, 30px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+      color: #1d2328;
+    }
+
+    .stack-desc {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stage-list {
+      display: grid;
+      gap: 10px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .stage-list::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(var(--accent), rgba(198, 74, 47, 0.12));
+    }
+
+    .stage-item {
+      border: 1px solid rgba(23, 26, 29, 0.16);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.82);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .stage-item.active {
+      border-color: rgba(198, 74, 47, 0.56);
+      background: #fff2ec;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(198, 74, 47, 0.14);
+    }
+
+    .stage-item.done {
+      border-color: rgba(38, 74, 98, 0.3);
+      background: #eef5fa;
+    }
+
+    .stage-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(198, 74, 47, 0.42);
+      background: var(--accent-soft);
+      color: #7e2f1d;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .stage-main strong {
+      display: block;
+      font-size: 14px;
+      color: #1f262d;
+      margin-bottom: 2px;
+    }
+
+    .stage-main span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .stage-badge {
+      border: 1px solid rgba(23, 26, 29, 0.16);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #f5f7f8;
+      color: #39424c;
+      white-space: nowrap;
+      font-size: 11px;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .section-label {
+      color: #424b55;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .type-chip {
+      border: 1px solid rgba(23, 26, 29, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #2f3841;
+    }
+
+    .type-chip span:last-child {
+      color: var(--muted);
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .method-list {
+      border: 1px solid rgba(23, 26, 29, 0.12);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.66);
+      padding: var(--space-2);
+      display: grid;
+      gap: 10px;
+    }
+
+    .method-row {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      align-items: start;
+      color: #44515c;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    #engine-panel {
+      background:
+        radial-gradient(circle at 100% 0, rgba(198, 74, 47, 0.2), transparent 34%),
+        radial-gradient(circle at 0 100%, rgba(38, 74, 98, 0.2), transparent 34%),
+        linear-gradient(170deg, var(--dark-soft), var(--dark));
+      border-color: rgba(185, 198, 209, 0.26);
+      color: #eef2f6;
+      box-shadow: var(--shadow-deep);
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    #engine-panel .panel::before {
+      display: none;
+    }
+
+    #engine-panel h2 {
+      color: #f9f7f1;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: clamp(26px, 2.2vw, 34px);
+      line-height: 1.22;
+      font-weight: 600;
+    }
+
+    #engine-panel .meta-row,
+    #engine-panel p,
+    #engine-panel .action-note,
+    #engine-panel .control-item {
+      color: rgba(230, 236, 243, 0.8);
+    }
+
+    .engine-header {
+      display: grid;
+      gap: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .phase-pill {
+      border: 1px solid rgba(240, 185, 168, 0.55);
+      border-radius: 999px;
+      padding: 5px 12px;
+      background: rgba(198, 74, 47, 0.22);
+      color: #ffd8cb;
+      font-size: 12px;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .control-item {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .control-item select {
+      width: 100%;
+      border: 1px solid rgba(210, 220, 229, 0.3);
+      border-radius: 10px;
+      background: rgba(11, 14, 18, 0.42);
+      color: #edf2f7;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .progress-box {
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(233, 240, 246, 0.17);
+      border: 1px solid rgba(233, 240, 246, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #d96e52, #f7b39d 60%, #ffd7ca);
+      transition: width 230ms ease;
+    }
+
+    .question-card {
+      border: 1px solid rgba(216, 226, 236, 0.26);
+      border-radius: var(--radius-md);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(3px);
+      padding: var(--space-3);
+      display: grid;
+      gap: var(--space-3);
+      min-height: 320px;
+    }
+
+    .q-tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: rgba(230, 236, 243, 0.78);
+    }
+
+    .q-tag {
+      border: 1px solid rgba(240, 185, 168, 0.46);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(198, 74, 47, 0.16);
+      color: #ffd8cb;
+      font-size: 11px;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .question-text {
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: clamp(22px, 2.2vw, 28px);
+      line-height: 1.45;
+      color: #f8f6ef;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+
+    .reverse-note {
+      min-height: 18px;
+      color: rgba(234, 238, 244, 0.75);
+      font-size: 12px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-btn {
+      border: 1px solid rgba(217, 227, 236, 0.28);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #edf2f8;
+      padding: 10px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: transform 120ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .choice-btn small {
+      display: block;
+      margin-top: 3px;
+      color: rgba(236, 241, 246, 0.74);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 220, 208, 0.56);
+    }
+
+    .choice-btn.active {
+      background: rgba(198, 74, 47, 0.9);
+      border-color: rgba(255, 220, 208, 0.93);
+      color: #fff7f4;
+      box-shadow: inset 0 0 0 1px rgba(255, 220, 208, 0.42);
+    }
+
+    .engine-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-note {
+      font-size: 13px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 12px 20px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease, opacity 120ms ease;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(217, 227, 236, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ebf1f7;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff5f2;
+      box-shadow: 0 9px 22px rgba(198, 74, 47, 0.36);
+    }
+
+    .btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .result {
+      border: 1px solid rgba(216, 226, 236, 0.24);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.07);
+      padding: var(--space-3);
+      display: none;
+      gap: var(--space-2);
+    }
+
+    .result.show {
+      display: grid;
+      animation: reveal 300ms ease both;
+    }
+
+    .result h3 {
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 25px;
+      line-height: 1.28;
+      font-weight: 600;
+      color: #fbf9f2;
+    }
+
+    .result-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      border: 1px solid rgba(216, 226, 236, 0.25);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 11px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .metric-card strong {
+      font-size: 27px;
+      color: #fff8f5;
+      font-weight: 600;
+    }
+
+    .metric-card span {
+      font-size: 12px;
+      color: rgba(233, 239, 245, 0.8);
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .rank-item {
+      border: 1px solid rgba(216, 226, 236, 0.24);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: #edf2f8;
+      font-weight: 600;
+    }
+
+    .rank-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(235, 241, 246, 0.2);
+      overflow: hidden;
+    }
+
+    .rank-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, #da7054, #f5b79f);
+    }
+
+    .interview-list {
+      border: 1px solid rgba(216, 226, 236, 0.24);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 11px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .interview-item {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 8px;
+      align-items: start;
+      font-size: 13px;
+      color: #e6edf4;
+    }
+
+    .guide-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .guide-card {
+      border: 1px solid rgba(23, 26, 29, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.76);
+      padding: 10px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .guide-card strong {
+      color: #27313a;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .guide-card p {
+      color: #5d6871;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .insight-list {
+      margin-left: 16px;
+      display: grid;
+      gap: 8px;
+      color: #4f5b65;
+      font-size: 12px;
+    }
+
+    .footer-note {
+      border: 1px solid rgba(23, 26, 29, 0.18);
+      border-radius: 18px;
+      background: rgba(17, 22, 25, 0.08);
+      color: #313941;
+      padding: 14px var(--space-3);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    :focus-visible {
+      outline: 2px solid rgba(244, 199, 184, 0.95);
+      outline-offset: 2px;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: minmax(260px, 300px) 1fr;
+      }
+
+      .right-rail {
+        grid-column: 1 / -1;
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: 16px;
+      }
+
+      .topbar {
+        padding: var(--space-3);
+      }
+
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .left-rail,
+      .right-rail {
+        position: static;
+      }
+
+      .right-rail {
+        grid-template-columns: 1fr;
+      }
+
+      .control-row,
+      .result-main {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .action-buttons {
+        width: 100%;
+      }
+
+      .action-buttons .btn {
+        flex: 1;
+      }
+
+      .footer-note {
+        border-radius: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">
+          <span class="dot"></span>
+          ENNEAGRAM EDITORIAL LAB
+        </p>
+        <h1>九型人格分层问卷引擎</h1>
+        <p class="lead">
+          采用“初筛 36 题 + 深测 54 题 + 核验 12 题”的分层路径。先筛出 Top3 候选，再做动机深测与一致性校验，让判型从“像不像”升级到“为什么”。
+        </p>
+      </div>
+      <div class="kpi-strip">
+        <article class="kpi-card">
+          <strong>102</strong>
+          <span>全流程题量（A/B/C 三层）</span>
+        </article>
+        <article class="kpi-card">
+          <strong>Top3</strong>
+          <span>先收敛候选，再放大差异</span>
+        </article>
+        <article class="kpi-card">
+          <strong>Confidence</strong>
+          <span>输出置信度与一致性指数</span>
+        </article>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel left-rail">
+        <section class="stack-block">
+          <h2 class="stack-title">问卷层次</h2>
+          <p class="stack-desc">每一层关注不同信号：广覆盖、深区分、反偏差，最终组合成稳定判型。</p>
+          <div class="stage-list" id="stage-list">
+            <article class="stage-item active" data-stage="A">
+              <div class="stage-num">A</div>
+              <div class="stage-main">
+                <strong>初筛层 · 36题</strong>
+                <span>9 型各 4 题，含反向题，先找高分 Top3</span>
+              </div>
+              <span class="stage-badge" id="stage-a-status">进行中</span>
+            </article>
+            <article class="stage-item" data-stage="B">
+              <div class="stage-num">B</div>
+              <div class="stage-main">
+                <strong>深测层 · 54题</strong>
+                <span>仅对 Top3 每型 18 题，拉开核心动机差异</span>
+              </div>
+              <span class="stage-badge" id="stage-b-status">未开始</span>
+            </article>
+            <article class="stage-item" data-stage="C">
+              <div class="stage-num">C</div>
+              <div class="stage-main">
+                <strong>核验层 · 12题</strong>
+                <span>一致性 + 动机区分，校正行为伪装偏差</span>
+              </div>
+              <span class="stage-badge" id="stage-c-status">未开始</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="stack-block">
+          <p class="section-label">九型标签映射</p>
+          <div class="type-grid" id="type-grid"></div>
+        </section>
+
+        <section class="method-list">
+          <div class="method-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12L9 16L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>反向题约 22%，抑制顺手作答与社会赞许偏差。</span>
+          </div>
+          <div class="method-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>评分按反向校正后均分计算，不同类型可直接横向比较。</span>
+          </div>
+          <div class="method-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4V12L16.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>完成问卷后建议追加 10 分钟访谈，核对核心恐惧与压力反应。</span>
+          </div>
+        </section>
+      </aside>
+
+      <section class="panel" id="engine-panel">
+        <div class="engine-header">
+          <h2>评测进行中</h2>
+          <div class="meta-row">
+            <span id="phase-text">阶段 A · 初筛层</span>
+            <span class="phase-pill" id="phase-pill">当前：核心动机</span>
+          </div>
+          <div class="control-row">
+            <label class="control-item">
+              <span>选择层次</span>
+              <select id="stage-selector" aria-label="选择问卷层次">
+                <option value="A">A 初筛层（36题）</option>
+                <option value="B">B 深测层（54题）</option>
+                <option value="C">C 核验层（12题）</option>
+              </select>
+            </label>
+            <label class="control-item">
+              <span>选择题目类型</span>
+              <select id="tag-selector" aria-label="选择题目类型">
+                <option value="ALL">全部题型</option>
+              </select>
+            </label>
+          </div>
+          <div class="progress-box">
+            <div class="meta-row">
+              <span id="overall-progress-text">总体进度 0 / 102</span>
+              <span id="stage-progress-text">本层 0 / 36</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="overall-progress-fill"></div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="stage-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <article class="question-card" id="question-card">
+          <div class="q-tag-row">
+            <span id="q-index">第 1 题</span>
+            <span class="q-tag" id="q-tag">核心动机</span>
+          </div>
+          <p class="question-text" id="question-text">准备开始</p>
+          <p class="reverse-note" id="reverse-note"></p>
+
+          <div class="choice-grid" role="radiogroup" aria-label="五点量表">
+            <button class="choice-btn" type="button" data-score="1">1<small>强烈不同意</small></button>
+            <button class="choice-btn" type="button" data-score="2">2<small>比较不同意</small></button>
+            <button class="choice-btn" type="button" data-score="3">3<small>中立</small></button>
+            <button class="choice-btn" type="button" data-score="4">4<small>比较同意</small></button>
+            <button class="choice-btn" type="button" data-score="5">5<small>强烈同意</small></button>
+          </div>
+        </article>
+
+        <div class="engine-actions">
+          <span class="action-note" id="action-note">请先选择分值，再进入下一题。</span>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="prev-btn" type="button">上一题</button>
+            <button class="btn btn-primary" id="next-btn" type="button">下一题</button>
+          </div>
+        </div>
+
+        <section class="result" id="result-panel" aria-live="polite">
+          <h3>评测结果</h3>
+          <div class="result-main">
+            <article class="metric-card">
+              <strong id="top-type">-</strong>
+              <span>最可能主型</span>
+            </article>
+            <article class="metric-card">
+              <strong id="confidence">-</strong>
+              <span>判型置信度</span>
+            </article>
+            <article class="metric-card">
+              <strong id="consistency">-</strong>
+              <span>一致性指数</span>
+            </article>
+            <article class="metric-card">
+              <strong id="top3-label">-</strong>
+              <span>Top3 结构</span>
+            </article>
+          </div>
+
+          <div class="rank-list" id="rank-list"></div>
+          <div class="interview-list" id="interview-list"></div>
+        </section>
+      </section>
+
+      <aside class="panel right-rail">
+        <section class="stack-block">
+          <p class="section-label">判读框架</p>
+          <div class="guide-list">
+            <article class="guide-card">
+              <strong>01 先看动机</strong>
+              <p>优先判断内在驱动力，而不是表层行为是否相似。</p>
+            </article>
+            <article class="guide-card">
+              <strong>02 再看压力</strong>
+              <p>高压状态下的自动反应，通常比平稳状态更能区分类型。</p>
+            </article>
+            <article class="guide-card">
+              <strong>03 交叉核验</strong>
+              <p>对照一致性题与访谈追问，避免单次答题噪音影响结论。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="stack-block">
+          <p class="section-label">结果解释</p>
+          <ul class="insight-list">
+            <li>主型和第二型分差小，优先补做情境化访谈。</li>
+            <li>一致性低于 70%，建议间隔 3-7 天复测。</li>
+            <li>Top3 可作为团队协作风格与压力管理的输入。</li>
+          </ul>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="footer-note">
+      <span>Palette: Paper / Ember / Ink</span>
+      <span>Layered Enneagram Evaluation Interface</span>
+    </footer>
+  </main>
+  <script>
+    const typeProfiles = {
+      t1: {
+        code: "1号",
+        name: "完美型",
+        motivation: "把事情做到正确、合乎标准",
+        outcome: "把细节修正到位",
+        fear: "犯错并被认为不负责",
+        relationStrategy: "通过指出改进点来表达关心",
+        stressPattern: "变得紧绷、挑剔、难以放松",
+        securityState: "在接纳不完美时反而更高效",
+        blindSpot: "容易对自己和他人过度苛求",
+        opposite: "允许弹性并接受过程中的瑕疵",
+        coreCue: "正确性和原则是否被守住"
+      },
+      t2: {
+        code: "2号",
+        name: "助人型",
+        motivation: "被需要并对他人有价值",
+        outcome: "从关系中感到被看见和被感谢",
+        fear: "被忽视、被拒绝、被认为不重要",
+        relationStrategy: "先照顾对方需求再处理自己的需求",
+        stressPattern: "过度付出后出现委屈和控制感",
+        securityState: "能坦诚表达需要时更稳定",
+        blindSpot: "把付出当作交换认可的方式",
+        opposite: "在不被需要时仍保持自我价值感",
+        coreCue: "关系中的情感连接是否足够"
+      },
+      t3: {
+        code: "3号",
+        name: "成就型",
+        motivation: "高效达成目标并获得认可",
+        outcome: "以结果证明能力与价值",
+        fear: "失败、低效、被看作无能",
+        relationStrategy: "通过表现和成果建立影响力",
+        stressPattern: "过度忙碌、形象驱动、难以停下",
+        securityState: "能脱离比较并真实表达感受",
+        blindSpot: "把自我价值绑定在成绩上",
+        opposite: "即使没有亮眼成绩也接纳真实自己",
+        coreCue: "是否达到可见成果与效率"
+      },
+      t4: {
+        code: "4号",
+        name: "自我型",
+        motivation: "保持真实独特并忠于内在感受",
+        outcome: "表达出真实而有深度的自我",
+        fear: "平庸、被误解、没有独特性",
+        relationStrategy: "通过情感深度与意义连接他人",
+        stressPattern: "情绪起伏增大并陷入自我对比",
+        securityState: "回到当下行动时情绪更稳",
+        blindSpot: "容易沉浸情绪而延迟行动",
+        opposite: "在普通日常中也感到完整和满足",
+        coreCue: "这件事是否忠于真实自我"
+      },
+      t5: {
+        code: "5号",
+        name: "理智型",
+        motivation: "保持理解力与边界，避免被耗尽",
+        outcome: "通过观察和分析建立掌控感",
+        fear: "无知、无准备、资源被侵占",
+        relationStrategy: "保留距离并先确认信息再投入",
+        stressPattern: "退缩回避、过度思考、行动减少",
+        securityState: "在信任关系里愿意分享和参与",
+        blindSpot: "把情感需求压到过低位置",
+        opposite: "即使不完全准备好也能先行动一步",
+        coreCue: "信息和边界是否足够安全"
+      },
+      t6: {
+        code: "6号",
+        name: "忠诚型",
+        motivation: "建立可靠安全并降低风险",
+        outcome: "在不确定中找到可依赖的支点",
+        fear: "失去支持、被背叛、局面失控",
+        relationStrategy: "提前评估风险并验证可靠性",
+        stressPattern: "警觉升级、反复确认、担心最坏结果",
+        securityState: "在清晰规则下执行力很强",
+        blindSpot: "把预警系统开得过高",
+        opposite: "在不完全确定时仍能相信自己判断",
+        coreCue: "是否存在潜在风险和不确定"
+      },
+      t7: {
+        code: "7号",
+        name: "乐观型",
+        motivation: "保持自由选择和积极体验",
+        outcome: "通过探索机会获得活力",
+        fear: "被困住、受限、陷入痛苦",
+        relationStrategy: "用想法和活力带动氛围",
+        stressPattern: "分心跳跃、回避痛点、计划过多",
+        securityState: "能持续聚焦并完成承诺",
+        blindSpot: "低估负面情绪需要被处理",
+        opposite: "愿意停下来面对不舒服感受",
+        coreCue: "是否保留了自由与可能性"
+      },
+      t8: {
+        code: "8号",
+        name: "领袖型",
+        motivation: "保持自主掌控并保护重要的人",
+        outcome: "在关键场景里主导方向",
+        fear: "被控制、被压制、显得软弱",
+        relationStrategy: "直接表达立场并迅速推进决策",
+        stressPattern: "强势升级、耐心下降、冲突增多",
+        securityState: "在信任中展现柔软与节制",
+        blindSpot: "强度过高时忽略他人感受",
+        opposite: "在不主导时也保持稳定与尊重",
+        coreCue: "主导权和边界是否掌握在手"
+      },
+      t9: {
+        code: "9号",
+        name: "和平型",
+        motivation: "维持内外和谐并避免冲突撕裂",
+        outcome: "让环境保持稳定与舒缓",
+        fear: "冲突升级、关系破裂、被迫对抗",
+        relationStrategy: "调和各方并延后尖锐对立",
+        stressPattern: "拖延回避、优先顺从、能量下沉",
+        securityState: "清晰表达立场后反而更平静",
+        blindSpot: "为了和谐而忽视自身优先级",
+        opposite: "即使不一致也能直接表达观点",
+        coreCue: "整体关系是否保持平衡"
+      }
+    };
+
+    const screeningBank = {
+      t1: [
+        { text: "我会自然地检查细节是否符合标准。", tag: "核心动机" },
+        { text: "看到流程不规范时，我会主动纠正。", tag: "行为策略" },
+        { text: "即使明显出错，我通常也不会在意。", tag: "反向校验", reverse: true },
+        { text: "当事情做得不够好时，我会明显不踏实。", tag: "核心恐惧" }
+      ],
+      t2: [
+        { text: "我常先关注别人需要什么，再考虑自己。", tag: "核心动机" },
+        { text: "被人需要会让我感到自己很有价值。", tag: "价值感" },
+        { text: "就算别人忽略我的付出，我也几乎毫无感觉。", tag: "反向校验", reverse: true },
+        { text: "关系变冷时，我会更主动地去维系。", tag: "人际策略" }
+      ],
+      t3: [
+        { text: "我倾向用可见成果来证明自己的能力。", tag: "核心动机" },
+        { text: "效率低会让我有明显压力。", tag: "核心恐惧" },
+        { text: "别人怎么看我的表现，对我基本没有影响。", tag: "反向校验", reverse: true },
+        { text: "我会把目标拆解成可执行的结果节点。", tag: "行为策略" }
+      ],
+      t4: [
+        { text: "我更在意事情是否真实表达了我的感受。", tag: "核心动机" },
+        { text: "被误解时，我会有强烈情绪波动。", tag: "核心恐惧" },
+        { text: "对我来说，是否独特几乎完全不重要。", tag: "反向校验", reverse: true },
+        { text: "我常通过情感深度来判断关系质量。", tag: "人际策略" }
+      ],
+      t5: [
+        { text: "做决定前，我习惯先收集足够信息。", tag: "核心动机" },
+        { text: "当外界打断太多时，我会迅速拉开距离。", tag: "边界策略" },
+        { text: "在准备不足时直接行动，我也毫无压力。", tag: "反向校验", reverse: true },
+        { text: "我担心被过度消耗而失去掌控感。", tag: "核心恐惧" }
+      ],
+      t6: [
+        { text: "面对不确定情况，我会先评估潜在风险。", tag: "核心动机" },
+        { text: "在重大决定前，我会反复确认可行性。", tag: "行为策略" },
+        { text: "我几乎不会提前担心可能出问题的地方。", tag: "反向校验", reverse: true },
+        { text: "我更容易信任稳定、可靠、可验证的承诺。", tag: "安全需求" }
+      ],
+      t7: [
+        { text: "我会优先寻找更多可能性和新体验。", tag: "核心动机" },
+        { text: "长期重复同一件事会明显削弱我的状态。", tag: "核心恐惧" },
+        { text: "即使机会很多，我也完全不会分心。", tag: "反向校验", reverse: true },
+        { text: "我常用积极视角把团队气氛拉起来。", tag: "人际策略" }
+      ],
+      t8: [
+        { text: "关键场景下，我会直接接管并推进决策。", tag: "核心动机" },
+        { text: "当边界被侵犯时，我会立刻表态。", tag: "边界策略" },
+        { text: "就算被人控制节奏，我通常也不在意。", tag: "反向校验", reverse: true },
+        { text: "我愿意为重要的人扛下压力和冲突。", tag: "保护策略" }
+      ],
+      t9: [
+        { text: "我常优先保持关系与氛围的平衡。", tag: "核心动机" },
+        { text: "冲突升级时，我倾向先降温再讨论。", tag: "人际策略" },
+        { text: "出现分歧时，我总会第一时间强硬表达。", tag: "反向校验", reverse: true },
+        { text: "为了避免摩擦，我有时会暂缓表达立场。", tag: "压力反应" }
+      ]
+    };
+
+    const stageMeta = {
+      A: { label: "阶段 A · 初筛层", count: 36 },
+      B: { label: "阶段 B · 深测层", count: 54 },
+      C: { label: "阶段 C · 核验层", count: 12 }
+    };
+
+    const allTypeIds = Object.keys(typeProfiles);
+
+    function buildStageA() {
+      const questions = [];
+      const byType = {};
+      allTypeIds.forEach((typeId) => {
+        byType[typeId] = [];
+        screeningBank[typeId].forEach((item, idx) => {
+          const q = {
+            id: `A-${typeId}-${idx + 1}`,
+            stage: "A",
+            kind: "scored",
+            type: typeId,
+            tag: item.tag,
+            reverse: Boolean(item.reverse),
+            text: item.text
+          };
+          questions.push(q);
+          byType[typeId].push(q);
+        });
+      });
+      return { questions, byType };
+    }
+
+    function buildStageB(topTypes) {
+      const questions = [];
+      const dimensions = [
+        {
+          tag: "核心动机",
+          items: (p) => [
+            { text: `即使没人要求，我也会优先 ${p.motivation}。` },
+            { text: `当我能够 ${p.outcome} 时，我会明显更安心。` },
+            { text: `即便长期无法 ${p.outcome}，我也几乎不会受影响。`, reverse: true }
+          ]
+        },
+        {
+          tag: "核心恐惧",
+          items: (p) => [
+            { text: `一旦可能 ${p.fear}，我会本能提高警觉。` },
+            { text: `我会提前布局，尽量避免 ${p.fear}。` },
+            { text: `就算发生 ${p.fear}，我通常也无所谓。`, reverse: true }
+          ]
+        },
+        {
+          tag: "人际策略",
+          items: (p) => [
+            { text: `在关系里，我常通过“${p.relationStrategy}”来建立连接。` },
+            { text: `当关系不稳时，我更容易回到“${p.relationStrategy}”。` },
+            { text: `与人相处时，我几乎不会使用“${p.relationStrategy}”。`, reverse: true }
+          ]
+        },
+        {
+          tag: "压力反应",
+          items: (p) => [
+            { text: `压力上来时，我常出现“${p.stressPattern}”。` },
+            { text: `在高压情境下，我会自动进入“${p.stressPattern}”模式。` },
+            { text: `再大的压力也很少让我出现“${p.stressPattern}”。`, reverse: true }
+          ]
+        },
+        {
+          tag: "安全状态",
+          items: (p) => [
+            { text: `状态稳定时，我会更接近“${p.securityState}”。` },
+            { text: `当环境安全时，我愿意表现出“${p.securityState}”。` },
+            { text: `在我身上，“${p.securityState}”几乎不会出现。`, reverse: true }
+          ]
+        },
+        {
+          tag: "盲点边界",
+          items: (p) => [
+            { text: `复盘时我能看到自己“${p.blindSpot}”这一面。` },
+            { text: `在冲突里，我有时会忽略“${p.blindSpot}”造成的影响。` },
+            { text: `相比之下，我更常“${p.opposite}”。` }
+          ]
+        }
+      ];
+
+      topTypes.forEach((typeId) => {
+        const profile = typeProfiles[typeId];
+        dimensions.forEach((dim, dIdx) => {
+          dim.items(profile).forEach((item, iIdx) => {
+            questions.push({
+              id: `B-${typeId}-${dIdx + 1}-${iIdx + 1}`,
+              stage: "B",
+              kind: "scored",
+              type: typeId,
+              tag: dim.tag,
+              reverse: Boolean(item.reverse),
+              text: item.text
+            });
+          });
+        });
+      });
+
+      return questions;
+    }
+
+    function buildStageC(topTypes, stageAByType) {
+      const consistency = [];
+      topTypes.forEach((typeId) => {
+        stageAByType[typeId].slice(0, 2).forEach((source, idx) => {
+          consistency.push({
+            id: `C-cons-${typeId}-${idx + 1}`,
+            stage: "C",
+            kind: "consistency",
+            type: typeId,
+            tag: "一致性复核",
+            reverse: source.reverse,
+            refId: source.id,
+            text: `换个角度回答：${source.text}`
+          });
+        });
+      });
+
+      const motive = [];
+      topTypes.forEach((typeId, idx) => {
+        const p = typeProfiles[typeId];
+        motive.push({
+          id: `C-motive-${typeId}-1`,
+          stage: "C",
+          kind: "scored",
+          type: typeId,
+          tag: "动机区分",
+          reverse: false,
+          text: `关键决策里，我最先关注“${p.coreCue}”。`
+        });
+        motive.push({
+          id: `C-motive-${typeId}-2`,
+          stage: "C",
+          kind: "scored",
+          type: typeId,
+          tag: "动机区分",
+          reverse: idx % 2 === 0,
+          text: idx % 2 === 0
+            ? `对我而言，“${p.opposite}”通常比“${p.motivation}”更重要。`
+            : `在压力场景里，我仍会坚持“${p.motivation}”。`
+        });
+      });
+
+      return [...consistency, ...motive];
+    }
+
+    const stageAData = buildStageA();
+    const defaultTopTypes = ["t1", "t5", "t9"];
+
+    const state = {
+      stage: "A",
+      filterTag: "ALL",
+      questions: stageAData.questions,
+      index: 0,
+      answers: new Map(),
+      topTypes: [],
+      stageQuestions: {
+        A: stageAData.questions,
+        B: [],
+        C: []
+      }
+    };
+
+    const totalQuestions = stageMeta.A.count + stageMeta.B.count + stageMeta.C.count;
+
+    const phaseText = document.getElementById("phase-text");
+    const phasePill = document.getElementById("phase-pill");
+    const stageSelector = document.getElementById("stage-selector");
+    const tagSelector = document.getElementById("tag-selector");
+    const qIndex = document.getElementById("q-index");
+    const qTag = document.getElementById("q-tag");
+    const questionText = document.getElementById("question-text");
+    const reverseNote = document.getElementById("reverse-note");
+    const overallProgressText = document.getElementById("overall-progress-text");
+    const stageProgressText = document.getElementById("stage-progress-text");
+    const overallProgressFill = document.getElementById("overall-progress-fill");
+    const stageProgressFill = document.getElementById("stage-progress-fill");
+    const actionNote = document.getElementById("action-note");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const choiceButtons = Array.from(document.querySelectorAll(".choice-btn"));
+    const resultPanel = document.getElementById("result-panel");
+    const stageList = document.getElementById("stage-list");
+
+    function renderTypeGrid() {
+      const typeGrid = document.getElementById("type-grid");
+      typeGrid.innerHTML = allTypeIds
+        .map((id) => {
+          const p = typeProfiles[id];
+          return `<div class="type-chip"><span>${p.code} ${p.name}</span><span>${id.toUpperCase()}</span></div>`;
+        })
+        .join("");
+    }
+
+    function answeredCount() {
+      return state.answers.size;
+    }
+
+    function stageAnsweredCount(stageId) {
+      return state.stageQuestions[stageId].reduce((acc, q) => acc + (state.answers.has(q.id) ? 1 : 0), 0);
+    }
+
+    function inferTopTypes() {
+      const ranked = calcTypeStats(state.stageQuestions.A)
+        .filter((x) => x.count > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.typeId);
+      return ranked.length >= 3 ? ranked.slice(0, 3) : defaultTopTypes;
+    }
+
+    function ensureStageQuestionBank(stageId) {
+      if (stageId === "B" && !state.stageQuestions.B.length) {
+        state.topTypes = inferTopTypes();
+        state.stageQuestions.B = buildStageB(state.topTypes);
+      }
+      if (stageId === "C" && !state.stageQuestions.C.length) {
+        if (!state.stageQuestions.B.length) {
+          ensureStageQuestionBank("B");
+        }
+        state.stageQuestions.C = buildStageC(state.topTypes, stageAData.byType);
+      }
+    }
+
+    function renderTagOptions(stageId) {
+      ensureStageQuestionBank(stageId);
+      const tags = ["ALL", ...new Set(state.stageQuestions[stageId].map((q) => q.tag))];
+      tagSelector.innerHTML = tags
+        .map((tag) => `<option value="${tag}">${tag === "ALL" ? "全部题型" : tag}</option>`)
+        .join("");
+
+      if (!tags.includes(state.filterTag)) {
+        state.filterTag = "ALL";
+      }
+      tagSelector.value = state.filterTag;
+    }
+
+    function applyStageAndFilter(stageId, tag) {
+      ensureStageQuestionBank(stageId);
+      state.stage = stageId;
+      state.filterTag = tag || "ALL";
+
+      const source = state.stageQuestions[stageId];
+      const filtered = state.filterTag === "ALL" ? source : source.filter((q) => q.tag === state.filterTag);
+      state.questions = filtered.length ? filtered : source;
+      if (!filtered.length) {
+        state.filterTag = "ALL";
+      }
+
+      const firstUnanswered = state.questions.findIndex((q) => !state.answers.has(q.id));
+      state.index = firstUnanswered >= 0 ? firstUnanswered : 0;
+
+      stageSelector.value = stageId;
+      tagSelector.value = state.filterTag;
+      renderQuestion();
+    }
+
+    function setStageStatus() {
+      const a = document.getElementById("stage-a-status");
+      const b = document.getElementById("stage-b-status");
+      const c = document.getElementById("stage-c-status");
+      const stageMap = { A: a, B: b, C: c };
+
+      ["A", "B", "C"].forEach((id) => {
+        const answered = stageAnsweredCount(id);
+        const total = stageMeta[id].count;
+        const status = answered === 0 ? "未开始" : answered < total ? "进行中" : "已完成";
+        stageMap[id].textContent = state.stage === "RESULT" ? "已完成" : status;
+      });
+
+      Array.from(stageList.querySelectorAll(".stage-item")).forEach((el) => {
+        const stage = el.dataset.stage;
+        el.classList.remove("active");
+        el.classList.remove("done");
+
+        if (state.stage === "RESULT") {
+          el.classList.add("done");
+          return;
+        }
+
+        if (stageAnsweredCount(stage) >= stageMeta[stage].count) {
+          el.classList.add("done");
+        }
+        if (stage === state.stage) {
+          el.classList.add("active");
+        }
+      });
+    }
+
+    function currentQuestion() {
+      return state.questions[state.index];
+    }
+
+    function refreshChoiceState() {
+      const q = currentQuestion();
+      const picked = state.answers.get(q.id);
+      choiceButtons.forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.score) === picked);
+      });
+      nextBtn.disabled = typeof picked === "undefined";
+    }
+
+    function updateProgress() {
+      let stageCount = stageMeta[state.stage] ? stageMeta[state.stage].count : 0;
+      let stageAnswered = stageMeta[state.stage] ? stageAnsweredCount(state.stage) : 0;
+      let stageLabel = "本层";
+      const filterLabel = state.filterTag !== "ALL" && state.stage !== "RESULT" ? ` · 筛选：${state.filterTag}` : "";
+
+      if (state.stage === "RESULT") {
+        stageCount = totalQuestions;
+        stageAnswered = answeredCount();
+        stageLabel = "最终";
+      }
+
+      overallProgressText.textContent = `总体进度 ${answeredCount()} / ${totalQuestions}`;
+      stageProgressText.textContent = `${stageLabel} ${stageAnswered} / ${stageCount}${filterLabel}`;
+
+      overallProgressFill.style.width = `${(answeredCount() / totalQuestions) * 100}%`;
+      stageProgressFill.style.width = stageCount ? `${(stageAnswered / stageCount) * 100}%` : "0%";
+    }
+
+    function renderQuestion() {
+      if (state.stage === "RESULT") {
+        return;
+      }
+      if (!state.questions.length) {
+        questionText.textContent = "当前筛选下没有可用题目，请切换题目类型。";
+        reverseNote.textContent = "";
+        qIndex.textContent = "无题目";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        setStageStatus();
+        updateProgress();
+        return;
+      }
+      const q = currentQuestion();
+      const filteredMode = state.filterTag !== "ALL";
+      phaseText.textContent = stageMeta[state.stage].label;
+      phasePill.textContent = filteredMode ? `筛选：${state.filterTag}` : `当前：${q.tag}`;
+      qIndex.textContent = filteredMode
+        ? `筛选第 ${state.index + 1} / ${state.questions.length} 题`
+        : `第 ${state.index + 1} / ${state.questions.length} 题`;
+      qTag.textContent = q.tag;
+      questionText.textContent = q.text;
+      reverseNote.textContent = q.reverse ? "提示：这是一道反向题，系统会自动反向计分。" : "";
+      prevBtn.disabled = state.index === 0;
+      nextBtn.textContent = state.index === state.questions.length - 1
+        ? (filteredMode ? "筛选末题" : "完成本层")
+        : "下一题";
+
+      actionNote.textContent = q.kind === "consistency"
+        ? "请按你现在最真实的状态作答，用于一致性校验。"
+        : "请基于最近 3-6 个月的稳定状态作答。";
+      if (filteredMode) {
+        actionNote.textContent = `当前为题型筛选模式（${state.filterTag}），仅显示该类型题目。`;
+      }
+
+      stageSelector.value = state.stage;
+      tagSelector.value = state.filterTag;
+      refreshChoiceState();
+      updateProgress();
+      setStageStatus();
+    }
+
+    function setAnswer(score) {
+      const q = currentQuestion();
+      state.answers.set(q.id, score);
+      refreshChoiceState();
+      updateProgress();
+    }
+
+    function toNormalized(score, reverse) {
+      return reverse ? 6 - score : score;
+    }
+
+    function calcTypeStats(questionList) {
+      const stats = {};
+      allTypeIds.forEach((id) => {
+        stats[id] = { sum: 0, count: 0 };
+      });
+
+      questionList.forEach((q) => {
+        if (!q.type || q.kind === "consistency") {
+          return;
+        }
+        const raw = state.answers.get(q.id);
+        if (typeof raw === "undefined") {
+          return;
+        }
+        stats[q.type].sum += toNormalized(raw, q.reverse);
+        stats[q.type].count += 1;
+      });
+
+      return Object.entries(stats).map(([typeId, v]) => ({
+        typeId,
+        score: v.count ? v.sum / v.count : 0,
+        count: v.count
+      }));
+    }
+
+    function topTypesFromStageA() {
+      const stats = calcTypeStats(state.stageQuestions.A)
+        .sort((a, b) => b.score - a.score);
+      return stats.slice(0, 3).map((x) => x.typeId);
+    }
+
+    function buildInterviewQuestions(topTypeId) {
+      const p = typeProfiles[topTypeId];
+      return [
+        `当你无法“${p.outcome}”时，你最担心别人会如何评价你？`,
+        `回顾最近一次高压周，你是否出现“${p.stressPattern}”？具体场景是什么？`,
+        `在关系紧张时，你是否会通过“${p.relationStrategy}”来获得安全感？`
+      ];
+    }
+
+    function computeConsistency() {
+      const consistencyQs = state.stageQuestions.C.filter((q) => q.kind === "consistency");
+      if (!consistencyQs.length) {
+        return 0;
+      }
+      let diffSum = 0;
+      let valid = 0;
+      consistencyQs.forEach((q) => {
+        const now = state.answers.get(q.id);
+        const prev = state.answers.get(q.refId);
+        if (typeof now === "undefined" || typeof prev === "undefined") {
+          return;
+        }
+        diffSum += Math.abs(now - prev);
+        valid += 1;
+      });
+      if (!valid) {
+        return 0;
+      }
+      const avgDiff = diffSum / valid;
+      return Math.round(Math.max(0, 100 - avgDiff * 25));
+    }
+
+    function finishStage() {
+      if (state.filterTag !== "ALL") {
+        actionNote.textContent = "你正在筛选模式，已到该筛选列表末尾。切回“全部题型”可继续完整层次。";
+        return;
+      }
+
+      if (state.stage === "A") {
+        state.topTypes = topTypesFromStageA();
+        state.stageQuestions.B = buildStageB(state.topTypes);
+        renderTagOptions("B");
+        applyStageAndFilter("B", "ALL");
+        return;
+      }
+
+      if (state.stage === "B") {
+        state.stageQuestions.C = buildStageC(state.topTypes, stageAData.byType);
+        renderTagOptions("C");
+        applyStageAndFilter("C", "ALL");
+        return;
+      }
+
+      if (state.stage === "C") {
+        state.stage = "RESULT";
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      state.filterTag = "ALL";
+      setStageStatus();
+
+      const allScoredQuestions = [
+        ...state.stageQuestions.A,
+        ...state.stageQuestions.B,
+        ...state.stageQuestions.C
+      ].filter((q) => q.kind !== "consistency");
+
+      const ranked = calcTypeStats(allScoredQuestions)
+        .filter((x) => x.count > 0)
+        .sort((a, b) => b.score - a.score);
+
+      const top3 = ranked.slice(0, 3);
+      const top1 = top3[0];
+      const top2 = top3[1] || { score: 0 };
+      const top3rd = top3[2] || { score: 0 };
+
+      const consistencyScore = computeConsistency();
+      const gap1 = top1 ? top1.score - top2.score : 0;
+      const gap2 = top2 ? top2.score - top3rd.score : 0;
+      const confidenceRaw = 58 + gap1 * 12 + gap2 * 5 + consistencyScore * 0.12;
+      const confidence = Math.round(Math.min(95, Math.max(58, confidenceRaw)));
+
+      document.getElementById("top-type").textContent = top1
+        ? `${typeProfiles[top1.typeId].code} ${typeProfiles[top1.typeId].name}`
+        : "-";
+      document.getElementById("confidence").textContent = `${confidence}%`;
+      document.getElementById("consistency").textContent = `${consistencyScore}%`;
+      document.getElementById("top3-label").textContent = top3
+        .map((r) => `${typeProfiles[r.typeId].code}`)
+        .join(" / ") || "-";
+
+      const max = top1 ? top1.score : 1;
+      const rankList = document.getElementById("rank-list");
+      rankList.innerHTML = top3
+        .map((r) => {
+          const pct = Math.max(8, (r.score / max) * 100);
+          return `
+            <article class="rank-item">
+              <div class="rank-head">
+                <span>${typeProfiles[r.typeId].code} ${typeProfiles[r.typeId].name}</span>
+                <span>${r.score.toFixed(2)}</span>
+              </div>
+              <div class="rank-bar"><div style="width:${pct}%;"></div></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      const interview = document.getElementById("interview-list");
+      interview.innerHTML = top1
+        ? buildInterviewQuestions(top1.typeId)
+          .map((q, idx) => `<div class="interview-item"><strong>${idx + 1}</strong><span>${q}</span></div>`)
+          .join("")
+        : "";
+
+      phaseText.textContent = "评测完成";
+      phasePill.textContent = "输出：Top3 + 置信度";
+      qIndex.textContent = "结果面板";
+      qTag.textContent = "综合判型";
+      questionText.textContent = "问卷已完成。结果包含主型候选、分差、置信度与一致性指数。";
+      reverseNote.textContent = "建议继续做 10 分钟访谈核验，以最终确定主型。";
+      document.getElementById("question-card").style.display = "none";
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      actionNote.textContent = "如需复测，可刷新页面重新开始。";
+
+      updateProgress();
+      resultPanel.classList.add("show");
+    }
+
+    stageSelector.addEventListener("change", (e) => {
+      const targetStage = e.target.value;
+      resultPanel.classList.remove("show");
+      document.getElementById("question-card").style.display = "grid";
+      prevBtn.disabled = false;
+      nextBtn.disabled = false;
+      renderTagOptions(targetStage);
+      applyStageAndFilter(targetStage, "ALL");
+    });
+
+    tagSelector.addEventListener("change", (e) => {
+      if (state.stage === "RESULT") {
+        return;
+      }
+      resultPanel.classList.remove("show");
+      document.getElementById("question-card").style.display = "grid";
+      applyStageAndFilter(stageSelector.value, e.target.value);
+    });
+
+    Array.from(stageList.querySelectorAll(".stage-item")).forEach((item) => {
+      item.addEventListener("click", () => {
+        if (state.stage === "RESULT") {
+          resultPanel.classList.remove("show");
+          document.getElementById("question-card").style.display = "grid";
+        }
+        const targetStage = item.dataset.stage;
+        stageSelector.value = targetStage;
+        renderTagOptions(targetStage);
+        applyStageAndFilter(targetStage, "ALL");
+      });
+    });
+
+    choiceButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.stage === "RESULT") {
+          return;
+        }
+        setAnswer(Number(btn.dataset.score));
+      });
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (state.stage === "RESULT") {
+        return;
+      }
+      if (state.index > 0) {
+        state.index -= 1;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.stage === "RESULT") {
+        return;
+      }
+      const q = currentQuestion();
+      if (!state.answers.has(q.id)) {
+        return;
+      }
+      if (state.index < state.questions.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      } else {
+        finishStage();
+      }
+    });
+
+    renderTypeGrid();
+    renderTagOptions("A");
+    applyStageAndFilter("A", "ALL");
+  </script>
+</body>
+</html>
